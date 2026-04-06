@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>114-2高三科技應用專題作品集-31012李宗寰</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6d8299;
+            --accent-color: #a3b18a;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #4a4a4a;
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden; /* 防止主頁面出現兩條捲軸 */
+        }
+
+        /* 1. 故事感進入畫面 (Overlay) */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #6d8299 0%, #4a5d73 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: transform 1s ease-in-out;
+            color: white;
+            text-align: center;
+        }
+
+        #intro-overlay.hidden {
+            transform: translateY(-100%);
+        }
+
+        .intro-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .intro-btn:hover {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        /* 2. 佈局結構 */
+        .wrapper {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 80px 1fr;
+            height: 100vh;
+        }
+
+        /* 上方標題 */
+        header {
+            grid-column: 1 / 3;
+            background: var(--card-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+        }
+
+        /* 左側選單 */
+        aside {
+            background: var(--card-bg);
+            border-right: 1px solid #eee;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #777;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #f0f3f5;
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            background: #eef2f7;
+            color: var(--primary-color);
+            border-left: 4px solid var(--primary-color);
+            font-weight: bold;
+        }
+
+        /* 右側作品區 */
+        main {
+            padding: 40px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            height: calc(100vh - 80px);
+            background: #fdfdfd;
+        }
+
+        .content-section {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 100px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition);
+        }
+
+        .content-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 博物館展品式縮放 */
+        .work-container {
+            width: 80%;
+            max-width: 800px;
+            height: 450px;
+            background: #fff;
+            border: 15px solid #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .work-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* 心得區域 */
+        .reflection-card {
+            width: 80%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            line-height: 1.8;
+            position: relative;
+        }
+
+        .reflection-card h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--accent-color);
+            display: inline-block;
+        }
+
+        .tip-btn {
+            background: var(--accent-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-left: 5px;
+            display: inline-block;
+        }
+
+        /* 彈出視窗 */
+        #modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .close-modal {
+            margin-top: 20px;
+            padding: 8px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* 自定義捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <i class="fas fa-cube fa-4x" style="margin-bottom: 20px;"></i>
+        <h2>探索科技與美學的交匯點</h2>
+        <p>31012 李宗寰 的數位實踐之旅</p>
+        <button class="intro-btn" onclick="startExperience()">開啟作品集</button>
+    </div>
+
+    <div class="wrapper">
+        <header>
+            <h1>114-2 高三科技應用專題作品集 - 31012 李宗寰</h1>
+        </header>
+
+        <aside>
+            <div class="nav-item active" onclick="scrollToSection('game1')">
+                <i class="fas fa-gamepad"></i> 網頁遊戲 1
+            </div>
+            <div class="nav-item" onclick="scrollToSection('game2')">
+                <i class="fas fa-ghost"></i> 網頁遊戲 2
+            </div>
+            <div class="nav-item" onclick="scrollToSection('3d-a')">
+                <i class="fas fa-draw-polygon"></i> 3D 作品集 A
+            </div>
+            <div class="nav-item" onclick="scrollToSection('reflection')">
+                <i class="fas fa-pen-nib"></i> 學習反思與總結
+            </div>
+        </aside>
+
+        <main id="main-content">
+            
+            <section id="game1" class="content-section visible">
+                <div class="work-container">
+                    <iframe src="https://ang00964.github.io/game/ai_studio_code_(8).html"></iframe>
+                </div>
+                <div class="reflection-card">
+                    <h3>監獄迷宮 特種行動 <span class="tip-btn" onclick="showTip('AI 協作亮點', '透過提示詞工程，AI 能在幾秒內產出基礎框架。')">重點</span></h3>
+                    <p>我覺得用 AI 來做網頁小遊戲真的很方便。以前如果想做一個小遊戲，常常要自己慢慢寫程式碼，還要一直除錯，遇到問題還要上網查資料。但現在有了 AI 之後，只要把自己的想法講清楚，AI 就可以幫我把基本的程式碼生出來，甚至還能幫忙修改錯誤，讓整個過程變得輕鬆很多。</p>
+                </div>
+            </section>
+
+            <section id="game2" class="content-section">
+                <div class="work-container">
+                    <iframe src="https://ang00964.github.io/game/ai_studio_code_(8).html"></iframe>
+                </div>
+                <div class="reflection-card">
+                    <h3>監獄迷宮：特種行動 <span class="tip-btn" onclick="showTip('邏輯優化', '反覆修訂提示詞是確保 AI 理解複雜邏輯的關鍵。')">重點</span></h3>
+                    <p>此作品難點在於迷宮路徑與敵方偵查邏輯的自動生成，透過 AI 反覆修訂提示詞才達到理想效果。</p>
+                </div>
+            </section>
+
+            <section id="3d-a" class="content-section">
+                <div class="work-container">
+                    <iframe src="https://ang00964.github.io/3d/"></iframe>
+                </div>
+                <div class="reflection-card">
+                    <h3>寶怪吊飾 <span class="tip-btn" onclick="showTip('軟體應用', 'Monster Mash 適合將 2D 圖像快速轉換為具有手感的 3D 模型。')">重點</span></h3>
+                    <p>這個作品是使用 Monster Mash 完成的，因為我很喜歡寶怪這個韓國團體，所以就拿了這個怪獸娃娃來做。</p>
+                </div>
+            </section>
+
+            <section id="reflection" class="content-section">
+                <div class="reflection-card" style="margin-top: 50px; border-left: 5px solid var(--primary-color);">
+                    <h3>課程學習反思與總結</h3>
+                    <p>這門課總共包含 4 個部分：</p>
+                    <ul style="margin-left: 20px; margin-bottom: 15px;">
+                        <li>使用 Monster Mash 及 Polycam 製作 3D 物件</li>
+                        <li>使用 Google AI Studio 生成網頁遊戲</li>
+                        <li>使用 GitHub 上傳網頁</li>
+                        <li>使用 Gemini 生成學習成果網站首頁</li>
+                    </ul>
+                    <p>在這次學習歷程中，我透過 3D 影像建構與 AI 網頁遊戲設計，體會到設計與科技交織的可能性。從多角度觀察物件、反覆修正影像細節，到運用 AI 生成與優化程式，我逐漸理解「完整呈現」背後的邏輯與美感。這不僅是技術的累積，更是對形式與創意的探索，也讓我更確立未來朝設計領域發展的方向。</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="modal-overlay">
+        <div class="modal">
+            <h2 id="modal-title">標題</h2>
+            <p id="modal-body" style="margin-top: 15px; color: #666;"></p>
+            <button class="close-modal" onclick="hideModal()">關閉視窗</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 開場動畫
+        function startExperience() {
+            document.getElementById('intro-overlay').classList.add('hidden');
+        }
+
+        // 2. 滾動偵測（區塊滑入與選單聯動）
+        const sections = document.querySelectorAll('.content-section');
+        const navItems = document.querySelectorAll('.nav-item');
+        const mainContent = document.getElementById('main-content');
+
+        mainContent.addEventListener('scroll', () => {
+            let current = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 200;
+                if (mainContent.scrollTop >= sectionTop) {
+                    current = section.getAttribute('id');
+                    section.classList.add('visible');
+                }
+            });
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('onclick').includes(current)) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // 3. 點擊選單捲動
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            element.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 4. 彈出視窗邏輯
+        function showTip(title, text) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerText = text;
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function hideModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+        }
+
+        // 初始化第一個區塊
+        window.onload = () => {
+            sections[0].classList.add('visible');
+        };
+    </script>
+</body>
+</html>
